@@ -86,30 +86,29 @@ class ThoughtProcessor {
 
   // ======================== #Tag Parsing ========================
 
-  /// Parse leading #tag from first line.
-  /// Returns (tag, body-without-tag-line).
-  /// Supports:  #topic body...   or   #topic\nbody...
+  /// Parse leading #tag from user input.
+  /// New strategy:
+  ///   - "#tag content..."  → tag = "tag", body = "content..."
+  ///   - "#multi word tag  content..." → NOT supported; first space ends the tag
+  ///   - "#tag\ncontent..."  → tag = "tag", body = "content..."
+  ///   - "#tag"              → tag = "tag", body = "tag"
+  ///
+  /// The tag is the continuous non-whitespace text right after '#'.
+  /// The first space (or newline) after the tag starts the body.
   _ParsedInput _parseHashtag(String text) {
     final trimmed = text.trim();
     if (!trimmed.startsWith('#')) return _ParsedInput(null, trimmed);
 
-    // Find the tag: everything from # to first whitespace/newline
-    final firstLine = trimmed.split('\n').first.trim();
-
-    // Could be "#topic rest of thought" or just "#topic"
-    final match = RegExp(r'^#\s*(\S+(?:\s+\S+){0,3})').firstMatch(firstLine);
+    // Match: # + optional spaces + one continuous non-whitespace token
+    final match = RegExp(r'^#\s*(\S+)').firstMatch(trimmed);
     if (match == null) return _ParsedInput(null, trimmed);
 
     final tag = match.group(1)!.trim();
-    // The body is everything after the tag portion on the first line,
-    // plus any subsequent lines.
-    String body = firstLine.substring(match.end).trim();
-    final lines = trimmed.split('\n');
-    if (lines.length > 1) {
-      final rest = lines.sublist(1).join('\n').trim();
-      body = body.isEmpty ? rest : '$body\n$rest';
-    }
-    // If body is empty, use tag as body too
+
+    // Everything after the tag token is the body
+    String body = trimmed.substring(match.end).trim();
+
+    // If body is empty, use tag text as body too
     if (body.isEmpty) body = tag;
 
     return _ParsedInput(tag, body);
