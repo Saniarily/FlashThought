@@ -26,12 +26,31 @@ class ThoughtProvider extends ChangeNotifier {
 
   int get totalThoughts => _thoughts.length;
   int get totalDocuments => _documents.length;
+  int get completedCount => _thoughts.where((t) => t.isCompleted).length;
+
   Map<String, int> get categoryStats {
     final stats = <String, int>{};
     for (final doc in _documents) {
       stats[doc.category] = (stats[doc.category] ?? 0) + doc.thoughtCount;
     }
     return stats;
+  }
+
+  /// Get thoughts grouped by date (for heatmap)
+  Map<DateTime, int> get dailyThoughtCounts {
+    final counts = <DateTime, int>{};
+    for (final t in _thoughts) {
+      final day = DateTime(t.timestamp.year, t.timestamp.month, t.timestamp.day);
+      counts[day] = (counts[day] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  /// Get completed thoughts sorted by completedAt (newest first)
+  List<ThoughtRecord> get completedThoughts {
+    return _thoughts.where((t) => t.isCompleted).toList()
+      ..sort((a, b) => (b.completedAt ?? b.timestamp)
+          .compareTo(a.completedAt ?? a.timestamp));
   }
 
   ThoughtProvider() {
@@ -82,17 +101,15 @@ class ThoughtProvider extends ChangeNotifier {
     try {
       final thought = await _processor.capture(text);
 
-      // Build user-friendly status message
       final isMerged = thought.status == 'merged' && thought.parentDocId != null;
-      final topic = thought.topic ?? 'Quick Thought';
+      final topic = thought.topic ?? '\u968F\u8BB0';
 
       if (isMerged) {
-        // Check if merged into existing doc (count > 1) or new doc
         final doc = _store.getDocument(thought.parentDocId!);
         if (doc != null && doc.thoughtCount > 1) {
-          _lastCaptureStatus = '${thought.categoryEmoji} Merged into "$topic"';
+          _lastCaptureStatus = '${thought.categoryEmoji} \u5DF2\u5F52\u5165\u300C$topic\u300D';
         } else {
-          _lastCaptureStatus = '${thought.categoryEmoji} New topic: $topic';
+          _lastCaptureStatus = '${thought.categoryEmoji} \u65B0\u4E3B\u9898\uFF1A$topic';
         }
       } else {
         _lastCaptureStatus = '${thought.categoryEmoji} $topic';
@@ -103,7 +120,7 @@ class ThoughtProvider extends ChangeNotifier {
       notifyListeners();
       return thought;
     } catch (e) {
-      _lastCaptureStatus = 'Saved locally (AI pending)';
+      _lastCaptureStatus = '\u5DF2\u4FDD\u5B58\u5230\u672C\u5730\uFF08AI\u5F85\u5904\u7406\uFF09';
       _isProcessing = false;
       _refreshData();
       notifyListeners();
@@ -112,8 +129,80 @@ class ThoughtProvider extends ChangeNotifier {
     }
   }
 
+  // ====== Task Management ======
+
+  /// Mark a thought as completed (triggers confetti in UI)
+  Future<void> completeThought(String id) async {
+    final thought = _store.getThought(id);
+    if (thought == null) return;
+    thought.isCompleted = true;
+    thought.completedAt = DateTime.now();
+    await _store.saveThought(thought);
+    _refreshData();
+  }
+
+  /// Undo completion
+  Future<void> uncompleteThought(String id) async {
+    final thought = _store.getThought(id);
+    if (thought == null) return;
+    thought.isCompleted = false;
+    thought.completedAt = null;
+    await _store.saveThought(thought);
+    _refreshData();
+  }
+
+  /// Edit thought text
+  Future<void> editThoughtText(String id, String newText) async {
+    final thought = _store.getThought(id);
+    if (thought == null) return;
+    thought.text = newText;
+    await _store.saveThought(thought);
+    _refreshData();
+  }
+
+  /// Set deadline for a thought
+  Future<void> setDeadline(String id, DateTime? deadline) async {
+    final thought = _store.getThought(id);
+    if (thought == null) return;
+    thought.deadline = deadline;
+    await _store.saveThought(thought);
+    _refreshData();
+  }
+
+  /// Reorder thoughts within a document
+  Future<void> reorderThoughts(String docId, List<String> orderedIds) async {
+    for (int i = 0; i < orderedIds.length; i++) {
+      final thought = _store.getThought(orderedIds[i]);
+      if (thought != null) {
+        thought.sortOrder = i;
+        await _store.saveThought(thought);
+      }
+    }
+    // Also update the document's thoughtIds order
+    final doc = _store.getDocument(docId);
+    if (doc != null) {
+      doc.thoughtIds = orderedIds;
+      await _store.saveDocument(doc);
+    }
+    _refreshData();
+  }
+
+  // ====== Existing methods ======
+
   List<ThoughtRecord> getThoughtsForDocument(String docId) {
-    return _store.getThoughtsForDocument(docId);
+    final thoughts = _store.getThoughtsForDocument(docId);
+    // Sort: urgent DDL first, then by sortOrder, then by timestamp
+    thoughts.sort((a, b) {
+      // Completed items go to the bottom
+      if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
+      // Urgent items (DDL within 2 days) go to top
+      if (a.isUrgent != b.isUrgent) return a.isUrgent ? -1 : 1;
+      // Then by sort order
+      if (a.sortOrder != b.sortOrder) return a.sortOrder.compareTo(b.sortOrder);
+      // Then by timestamp (newest first)
+      return b.timestamp.compareTo(a.timestamp);
+    });
+    return thoughts;
   }
 
   List<ThoughtRecord> searchThoughts(String query) {
@@ -150,7 +239,6 @@ class ThoughtProvider extends ChangeNotifier {
     _refreshData();
   }
 
-  /// Move a thought to an existing topic document
   Future<bool> moveThoughtToDoc({
     required String thoughtId,
     required String fromDocId,
@@ -165,7 +253,6 @@ class ThoughtProvider extends ChangeNotifier {
     return result != null;
   }
 
-  /// Split a thought out into its own new topic document
   Future<ThoughtDocument?> moveThoughtToNewDoc({
     required String thoughtId,
     required String fromDocId,

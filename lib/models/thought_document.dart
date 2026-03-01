@@ -59,38 +59,38 @@ class ThoughtDocument {
   String get categoryEmoji {
     switch (category) {
       case 'work':
-        return '💼';
+        return '\u{1F4BC}';
       case 'life':
-        return '🏠';
+        return '\u{1F3E0}';
       case 'idea':
-        return '💡';
+        return '\u{1F4A1}';
       case 'learning':
-        return '📚';
+        return '\u{1F4DA}';
       case 'project':
-        return '🚀';
+        return '\u{1F680}';
       case 'reflection':
-        return '🪞';
+        return '\u{1FA9E}';
       default:
-        return '💭';
+        return '\u{1F4AD}';
     }
   }
 
   String get categoryLabel {
     switch (category) {
       case 'work':
-        return 'Work';
+        return '\u5DE5\u4F5C';
       case 'life':
-        return 'Life';
+        return '\u751F\u6D3B';
       case 'idea':
-        return 'Ideas';
+        return '\u7075\u611F';
       case 'learning':
-        return 'Learning';
+        return '\u5B66\u4E60';
       case 'project':
-        return 'Projects';
+        return '\u9879\u76EE';
       case 'reflection':
-        return 'Reflections';
+        return '\u601D\u8003';
       default:
-        return 'General';
+        return '\u968F\u8BB0';
     }
   }
 }

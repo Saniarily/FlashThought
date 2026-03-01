@@ -3,10 +3,11 @@ import '../widgets/quick_capture_overlay.dart';
 import '../theme.dart';
 import 'timeline_screen.dart';
 import 'knowledge_base_screen.dart';
+import 'stats_screen.dart';
+import 'achievements_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  /// Whether to auto-show capture overlay on first build
   final bool autoCapture;
 
   const HomeScreen({super.key, this.autoCapture = false});
@@ -21,6 +22,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final _screens = const [
     TimelineScreen(),
     KnowledgeBaseScreen(),
+    StatsScreen(),
+    AchievementsScreen(),
     SettingsScreen(),
   ];
 
@@ -46,17 +49,27 @@ class _HomeScreenState extends State<HomeScreen> {
             NavigationDestination(
               icon: Icon(Icons.subject_rounded),
               selectedIcon: Icon(Icons.subject_rounded),
-              label: 'Timeline',
+              label: '\u65F6\u95F4\u7EBF',
             ),
             NavigationDestination(
               icon: Icon(Icons.folder_outlined),
               selectedIcon: Icon(Icons.folder_rounded),
-              label: 'Topics',
+              label: '\u4E3B\u9898',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_rounded),
+              selectedIcon: Icon(Icons.grid_view_rounded),
+              label: '\u7EDF\u8BA1',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.emoji_events_outlined),
+              selectedIcon: Icon(Icons.emoji_events_rounded),
+              label: '\u6210\u5C31',
             ),
             NavigationDestination(
               icon: Icon(Icons.tune_rounded),
               selectedIcon: Icon(Icons.tune_rounded),
-              label: 'Settings',
+              label: '\u8BBE\u7F6E',
             ),
           ],
         ),

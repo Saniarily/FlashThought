@@ -203,7 +203,7 @@ class _QuickCaptureOverlayState extends State<QuickCaptureOverlay>
                                 ? const Padding(
                                     padding: EdgeInsets.symmetric(vertical: 15),
                                     child: Text(
-                                      'Captured',
+                                      '已捕捉',
                                       style: TextStyle(
                                         fontSize: 15,
                                         color: AppColors.sage,
@@ -240,7 +240,7 @@ class _QuickCaptureOverlayState extends State<QuickCaptureOverlay>
                                         height: 1.5,
                                       ),
                                       decoration: const InputDecoration(
-                                        hintText: '#tag content, or just type...',
+                                        hintText: '#标签 内容，或直接输入...',
                                         hintStyle: TextStyle(
                                           color: AppColors.textTertiary,
                                           fontSize: 15,
@@ -330,7 +330,7 @@ class _QuickCaptureOverlayState extends State<QuickCaptureOverlay>
         // Approximate card height: padding + textfield min + padding
         const SizedBox(height: 70),
         Text(
-          '#topic + space to set tag  \u00b7  Tap arrow to save',
+          '#标签+空格 设置主题  \u00b7  点击箭头保存',
           style: TextStyle(
             color: AppColors.textPrimary.withValues(alpha: 0.3),
             fontSize: 11,

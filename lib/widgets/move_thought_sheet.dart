@@ -43,6 +43,9 @@ class MoveThoughtSheet extends StatelessWidget {
 
     final sheetHeight = MediaQuery.of(context).size.height * 0.55;
 
+    // Labels
+    const currentLabel = '当前：';
+
     return Container(
       height: sheetHeight,
       decoration: const BoxDecoration(
@@ -74,7 +77,7 @@ class MoveThoughtSheet extends StatelessWidget {
                     size: 18, color: AppColors.sage),
                 const SizedBox(width: 8),
                 const Text(
-                  'Move to...',
+                  '移动到...',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w500,
@@ -118,7 +121,7 @@ class MoveThoughtSheet extends StatelessWidget {
               child: Row(
                 children: [
                   const Text(
-                    'Current:  ',
+                    currentLabel,
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.textTertiary,
@@ -154,8 +157,8 @@ class MoveThoughtSheet extends StatelessWidget {
           _ActionTile(
             icon: Icons.add_circle_outline_rounded,
             iconColor: AppColors.sage,
-            title: 'Create new topic',
-            subtitle: 'Split into its own topic document',
+            title: '创建新主题',
+            subtitle: '拆分为独立的主题文档',
             onTap: () async {
               if (currentDocId == null) {
                 Navigator.pop(context, false);
@@ -172,7 +175,7 @@ class MoveThoughtSheet extends StatelessWidget {
                 if (newDoc != null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Moved to new topic: ${newDoc.topic}'),
+                      content: Text('已移至新主题：${newDoc.topic}'),
                     ),
                   );
                 }
@@ -185,7 +188,7 @@ class MoveThoughtSheet extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: Text(
-                'EXISTING TOPICS',
+'已有主题',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -199,7 +202,7 @@ class MoveThoughtSheet extends StatelessWidget {
             child: otherDocs.isEmpty
                 ? const Center(
                     child: Text(
-                      'No other topics yet',
+                      '还没有其他主题',
                       style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textTertiary,
@@ -216,7 +219,7 @@ class MoveThoughtSheet extends StatelessWidget {
                         iconColor: _categoryColor(doc.category),
                         title: doc.topic,
                         subtitle:
-                            '${doc.categoryLabel} · ${doc.thoughtCount} thoughts',
+                            '${doc.categoryLabel} · ${doc.thoughtCount} 条记录',
                         onTap: () async {
                           if (currentDocId == null) {
                             Navigator.pop(context, false);
@@ -235,8 +238,8 @@ class MoveThoughtSheet extends StatelessWidget {
                               SnackBar(
                                 content: Text(
                                   ok
-                                      ? 'Moved to "${doc.topic}"'
-                                      : 'Move failed',
+                                      ? '已移至「${doc.topic}」'
+                                      : '移动失败',
                                 ),
                               ),
                             );
